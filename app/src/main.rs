@@ -6,7 +6,7 @@ use eframe::egui;
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([520.0, 320.0]),
+        viewport: egui::ViewportBuilder::default().with_inner_size([640.0, 600.0]),
         ..Default::default()
     };
 

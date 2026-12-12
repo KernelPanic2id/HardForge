@@ -1,3 +1,6 @@
 //! Les morceaux d'interface réutilisables.
 
+pub mod distortion_panel;
 pub mod kick_panel;
+pub mod waveform;
+pub mod wheel_slider;

@@ -2,7 +2,10 @@ use eframe::egui;
 use kick_gen::{DistortionStage, KickParams, render};
 
 use crate::audio::{AudioOutput, TriggeredPlayer};
-use crate::ui::kick_panel;
+use crate::ui::{distortion_panel, kick_panel, waveform};
+
+/// Hauteur de la forme d'onde, en points.
+const WAVEFORM_HEIGHT: f32 = 140.0;
 
 /// L'état complet de l'application.
 pub struct HardForgeApp {
@@ -10,6 +13,8 @@ pub struct HardForgeApp {
     sample_rate: f32,
     player: TriggeredPlayer,
     params: KickParams,
+    /// Le dernier kick calculé (pour l'afficher)
+    kick: Vec<f32>,
 }
 
 impl HardForgeApp {
@@ -23,14 +28,23 @@ impl HardForgeApp {
             amp_decay: 0.4,
             ..KickParams::default()
         };
-        let player = output.play_triggered(render(&params, output.sample_rate));
+        // Un exemplaire part dans le thread audio, l'autre sert à l'affichage.
+        let kick = render(&params, output.sample_rate);
+        let player = output.play_triggered(kick.clone());
 
         Self {
             output_name: output.name.clone(),
             sample_rate: output.sample_rate,
             player,
             params,
+            kick,
         }
+    }
+
+    /// Recalcule le kick après un changement de réglage et l'envoie au thread audio.
+    fn rerender(&mut self) {
+        self.kick = render(&self.params, self.sample_rate);
+        self.player.set_sample(self.kick.clone());
     }
 }
 
@@ -49,13 +63,20 @@ impl eframe::App for HardForgeApp {
             ));
             ui.separator();
 
-            // On ne recalcule le kick que si un slider a bougé.
-            if kick_panel::show(ui, &mut self.params) {
-                self.player
-                    .set_sample(render(&self.params, self.sample_rate));
+            let mut changed = kick_panel::show(ui, &mut self.params);
+
+            ui.separator();
+            ui.strong("Distorsion");
+            changed |= distortion_panel::show(ui, &mut self.params.distortion);
+
+            // Un seul recalcul par frame, même si plusieurs réglages ont bougé.
+            if changed {
+                self.rerender();
             }
 
             ui.separator();
+            waveform::show(ui, &self.kick, WAVEFORM_HEIGHT);
+
             if ui.button("BOUM (Espace)").clicked() {
                 self.player.trigger();
             }
