@@ -1,7 +1,8 @@
 [package]
-name = "analyzer"
+name = "kick-gen"
 edition.workspace = true
 license.workspace = true
 version.workspace = true
 
 [dependencies]
+dsp-core.workspace = true
