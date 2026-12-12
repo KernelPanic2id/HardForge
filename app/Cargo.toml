@@ -8,3 +8,5 @@ version.workspace = true
 kick-gen.workspace = true
 analyzer.workspace = true
 cpal.workspace = true
+eframe.workspace = true
+dsp-core.workspace = true
