@@ -10,3 +10,4 @@ analyzer.workspace = true
 cpal.workspace = true
 eframe.workspace = true
 dsp-core.workspace = true
+rfd.workspace = true

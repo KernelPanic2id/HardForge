@@ -1,4 +1,11 @@
-#[derive(Debug, Clone)]
+use serde::{Deserialize, Serialize};
+
+/// Les réglages d'un kick. Sauvegardables en preset JSON.
+///
+/// `#[serde(default)]` : un champ absent du fichier prend sa valeur par défaut,
+/// donc les anciens presets restent lisibles quand on ajoute un réglage.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct KickParams {
     /// Hauteur  au debut en Hz (le punch)
     pub start_hz: f32,
@@ -18,7 +25,9 @@ pub struct KickParams {
     pub distortion: Vec<DistortionStage>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// Un étage de distorsion. En JSON : `{ "type": "SoftClip", "drive": 6.0 }`.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type")]
 pub enum DistortionStage {
     SoftClip { drive: f32 },
     HardClip { drive: f32 },
