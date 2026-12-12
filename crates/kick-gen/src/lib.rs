@@ -1,1 +1,5 @@
-pub use dsp_core::midi_to_hz;
+mod params;
+mod synth;
+
+pub use synth::render;
+pub use params::KickParams;
