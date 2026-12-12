@@ -70,7 +70,10 @@ impl AudioOutput {
             .expect("impossible de créer le stream");
         stream.play().expect("impossible de lancer le stream");
 
-        TriggeredPlayer { _stream: stream, trigger }
+        TriggeredPlayer {
+            _stream: stream,
+            trigger,
+        }
     }
 }
 

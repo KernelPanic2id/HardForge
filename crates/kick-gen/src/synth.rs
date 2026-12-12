@@ -1,8 +1,7 @@
-use std::f32::consts::TAU;
-
-use dsp_core::{exp_decay, fade_out, midi_to_hz};
-
+use crate::fx::apply_distortion;
 use crate::params::KickParams;
+use dsp_core::{exp_decay, fade_out, midi_to_hz};
+use std::f32::consts::TAU;
 
 const FADE_OUT_SECS: f32 = 0.005;
 
@@ -21,7 +20,7 @@ pub fn render(params: &KickParams, sample_rate: f32) -> Vec<f32> {
         out.push((phase * TAU).sin() * amp);
         phase = (phase + freq / sample_rate) % 1.0;
     }
-
+    apply_distortion(&mut out, &params.distortion);
     fade_out(&mut out, (FADE_OUT_SECS * sample_rate) as usize);
     out
 }

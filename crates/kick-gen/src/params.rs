@@ -15,6 +15,14 @@ pub struct KickParams {
     ///Durée total en secondes
     pub length: f32,
 
+    pub distortion: Vec<DistortionStage>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DistortionStage {
+    SoftClip { drive: f32 },
+    HardClip { drive: f32 },
+    Bitcrush { bits: f32 },
 }
 
 impl Default for KickParams {
@@ -25,6 +33,7 @@ impl Default for KickParams {
             pitch_decay: 0.03,
             amp_decay: 0.25,
             length: 0.5,
+            distortion: Vec::new(),
         }
     }
 }
