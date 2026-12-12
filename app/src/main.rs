@@ -1,28 +1,18 @@
+mod app;
 mod audio;
+mod ui;
 
-use audio::AudioOutput;
-use kick_gen::{DistortionStage, KickParams, render};
+use eframe::egui;
 
-fn main() {
-    let output = AudioOutput::open_default();
-    println!("Sortie : {} ({} Hz)", output.name, output.sample_rate);
-
-    let params = KickParams {
-        distortion: vec![
-            DistortionStage::SoftClip { drive: 6.0 },
-            DistortionStage::HardClip { drive: 1.5 },
-        ],
-        amp_decay: 0.4,
-        ..KickParams::default()
+fn main() -> eframe::Result {
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_inner_size([520.0, 320.0]),
+        ..Default::default()
     };
-    let kick = render(&params, output.sample_rate);
-    let player = output.play_triggered(kick);
 
-    println!("Entrée = BOUM | q + Entrée = quitter");
-    for line in std::io::stdin().lines() {
-        if line.expect("erreur de lecture clavier").trim() == "q" {
-            break;
-        }
-        player.trigger();
-    }
+    eframe::run_native(
+        "HardForge",
+        options,
+        Box::new(|_cc| Ok(Box::new(app::HardForgeApp::new()))),
+    )
 }

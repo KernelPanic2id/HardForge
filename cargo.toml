@@ -12,3 +12,4 @@ dsp-core = { path = "crates/dsp-core" }
 kick-gen = { path = "crates/kick-gen" }
 analyzer = { path = "crates/analyzer" }
 cpal = "0.16.0"
+eframe = "0.31"
