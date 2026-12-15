@@ -1,3 +1,5 @@
+//! Le modèle : les réglages d'un kick, sans aucune logique.
+
 use serde::{Deserialize, Serialize};
 
 /// Les réglages d'un kick. Sauvegardables en preset JSON.
@@ -7,34 +9,50 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct KickParams {
-    /// Hauteur  au debut en Hz (le punch)
+    /// Hauteur au tout début, en Hz (le punch)
     pub start_hz: f32,
 
-    ///Note Midi de la queu (tail) (30.0 = F#1)
+    /// Note MIDI de la queue (30.0 = F#1)
     pub tail_note: f32,
 
-    ///Constante de temps de la descente de hauteur, en secondes
+    /// Constante de temps de la descente de hauteur, en secondes
     pub pitch_decay: f32,
 
-    ///Constante de temps de la descente de volume, en secondes
+    /// Constante de temps de la descente de volume, en secondes
     pub amp_decay: f32,
 
-    ///Durée total en secondes
+    /// Durée totale, en secondes
     pub length: f32,
 
+    /// Chaîne de distorsion, appliquée dans l'ordre
     pub distortion: Vec<DistortionStage>,
 }
 
-/// Un étage de distorsion. En JSON : `{ "type": "SoftClip", "drive": 6.0 }`.
+/// Un étage de distorsion et ses réglages.
+///
+/// En JSON : `{ "type": "SoftClip", "drive": 6.0 }`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum DistortionStage {
-    SoftClip { drive: f32 },
-    HardClip { drive: f32 },
-    Bitcrush { bits: f32 },
+    /// Saturation douce, voir [`dsp_core::soft_clip`]
+    SoftClip {
+        /// Gain avant saturation (1.0 = léger, 30.0 = presque carré)
+        drive: f32,
+    },
+    /// Écrêtage dur, voir [`dsp_core::hard_clip`]
+    HardClip {
+        /// Gain avant écrêtage
+        drive: f32,
+    },
+    /// Réduction de résolution, voir [`dsp_core::bitcrush`]
+    Bitcrush {
+        /// Nombre de bits (16 = propre, 3 = très crade)
+        bits: f32,
+    },
 }
 
 impl Default for KickParams {
+    /// Un kick propre (sans distorsion), queue en F#1.
     fn default() -> Self {
         Self {
             start_hz: 300.0,

@@ -1,3 +1,5 @@
+//! Les réglages principaux du kick (punch, note, enveloppes, durée).
+
 use dsp_core::note_name;
 use eframe::egui;
 use kick_gen::KickParams;

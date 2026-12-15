@@ -1,3 +1,5 @@
+//! L'onglet Master : comparer ton son à une référence.
+
 use std::path::Path;
 
 use analyzer::{AudioTrack, LoadError, Loudness, load_track, measure_loudness};
@@ -14,8 +16,11 @@ const WAVEFORM_HEIGHT: f32 = 90.0;
 /// Un morceau chargé et ce qu'on a déjà calculé dessus.
 /// Tout est calculé une seule fois au chargement (le spectre viendra s'ajouter ici).
 struct LoadedTrack {
+    /// Nom du fichier
     name: String,
+    /// Les échantillons du morceau
     track: AudioTrack,
+    /// Aperçu léger pour dessiner la forme d'onde
     overview: Vec<f32>,
     /// `None` si la mesure a échoué
     loudness: Option<Loudness>,
@@ -45,15 +50,20 @@ impl LoadedTrack {
 /// Les deux emplacements de l'onglet.
 #[derive(Clone, Copy)]
 enum Slot {
+    /// Ton son
     Mine,
+    /// Le morceau de référence
     Reference,
 }
 
 /// L'onglet Master : comparer ton son à une référence.
 #[derive(Default)]
 pub struct MasterTab {
+    /// Ton son, s'il est chargé
     mine: Option<LoadedTrack>,
+    /// La référence, si elle est chargée
     reference: Option<LoadedTrack>,
+    /// Dernier message d'erreur affiché en bas
     status: String,
 }
 
@@ -91,6 +101,7 @@ impl MasterTab {
         }
     }
 
+    /// Demande quel fichier ouvrir, puis le charge dans l'emplacement demandé.
     fn open_track(&mut self, slot: Slot) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Audio", &["wav", "mp3", "flac", "ogg", "m4a"])
@@ -108,6 +119,7 @@ impl MasterTab {
         }
     }
 
+    /// Accès en écriture à un emplacement.
     fn slot_mut(&mut self, slot: Slot) -> &mut Option<LoadedTrack> {
         match slot {
             Slot::Mine => &mut self.mine,

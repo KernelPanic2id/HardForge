@@ -1,3 +1,5 @@
+//! Tests de la logique de molette de [`super::WheelSlider`].
+
 use super::*;
 
 #[test]

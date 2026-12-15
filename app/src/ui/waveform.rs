@@ -1,3 +1,5 @@
+//! Le dessin d'une forme d'onde.
+
 use eframe::egui;
 
 /// Dessine la forme d'onde d'un buffer mono (valeurs entre -1 et 1).
@@ -6,12 +8,10 @@ use eframe::egui;
 /// pixels, on trace une barre entre le min et le max des échantillons qu'elle
 /// couvre, pour ne jamais perdre les crêtes.
 pub fn show(ui: &mut egui::Ui, samples: &[f32], height: f32) {
-    // 1. Réserver une zone de dessin de toute la largeur disponible
     let size = egui::vec2(ui.available_width(), height);
     let (response, painter) = ui.allocate_painter(size, egui::Sense::hover());
     let rect = response.rect;
 
-    // 2. Le fond et la ligne du zéro
     painter.rect_filled(rect, 4.0, ui.visuals().extreme_bg_color);
     painter.hline(
         rect.x_range(),
@@ -23,7 +23,6 @@ pub fn show(ui: &mut egui::Ui, samples: &[f32], height: f32) {
         return;
     }
 
-    // 3. Une barre verticale [min, max] par colonne de pixels
     let stroke = egui::Stroke::new(1.0, ui.visuals().selection.bg_fill);
     // En egui, y grandit vers le bas : un échantillon positif doit monter.
     let to_y = |v: f32| rect.center().y - v * rect.height() / 2.0;

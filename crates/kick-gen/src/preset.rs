@@ -1,3 +1,5 @@
+//! Sauvegarde et chargement des presets (fichiers JSON).
+
 use std::io;
 use std::path::Path;
 

@@ -1,3 +1,9 @@
+//! La sortie son, avec `cpal`.
+//!
+//! Le son est produit par un *callback* appelé par la carte son sur un thread
+//! temps réel. Ce callback ne doit jamais bloquer : l'interface lui parle par
+//! un `AtomicBool` (« rejoue ») et un channel (« voici un nouveau son »).
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
@@ -6,18 +12,26 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 
 /// La sortie audio choisie, pas encore en train de jouer.
 pub struct AudioOutput {
+    /// Le périphérique de sortie (casque, enceintes…)
     device: cpal::Device,
+    /// La configuration du flux (fréquence, nombre de canaux…)
     config: cpal::StreamConfig,
+    /// Nombre de canaux de la sortie (2 en stéréo)
     channels: usize,
+    /// Nom du périphérique, pour l'affichage
     pub name: String,
+    /// Fréquence d'échantillonnage de la sortie, en Hz
     pub sample_rate: f32,
 }
 
 /// Un son prêt à être rejoué à la demande.
 /// Le son s'arrête quand cette valeur est détruite.
 pub struct TriggeredPlayer {
+    /// Le flux audio : gardé vivant tant que le player existe
     _stream: cpal::Stream,
+    /// Signal « rejoue depuis le début », lu par le callback audio
     trigger: Arc<AtomicBool>,
+    /// Envoie un nouveau son au callback audio
     new_sample: Sender<Vec<f32>>,
 }
 
@@ -89,6 +103,9 @@ impl TriggeredPlayer {
     pub fn trigger(&self) {
         self.trigger.store(true, Ordering::Relaxed);
     }
+    /// Remplace le son joué (prend effet au prochain buffer audio).
+    ///
+    /// Si le thread audio est arrêté, l'envoi échoue et on l'ignore.
     pub fn set_sample(&self, sample: Vec<f32>) {
         let _ = self.new_sample.send(sample);
     }

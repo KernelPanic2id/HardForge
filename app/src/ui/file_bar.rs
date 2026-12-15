@@ -1,9 +1,14 @@
+//! La barre de boutons de fichiers (export WAV, presets).
+
 use eframe::egui;
 
 /// Ce que l'utilisateur a demandé dans la barre de fichiers.
 pub enum FileAction {
+    /// Exporter le kick en WAV
     ExportWav,
+    /// Sauvegarder les réglages en preset
     SavePreset,
+    /// Charger un preset
     LoadPreset,
 }
 

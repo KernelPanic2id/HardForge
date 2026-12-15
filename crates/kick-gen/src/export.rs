@@ -1,3 +1,5 @@
+//! Export du kick en fichier WAV.
+
 use std::path::Path;
 
 /// Écrit un buffer mono dans un fichier WAV 32 bits flottant (lu tel quel par FL Studio).

@@ -1,3 +1,5 @@
+//! Le tableau de comparaison « mon son / référence » et les conseils.
+
 use analyzer::{Advice, Loudness, Severity, TRUE_PEAK_LIMIT_DB, compare_loudness};
 use eframe::egui;
 

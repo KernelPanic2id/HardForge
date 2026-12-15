@@ -1,3 +1,5 @@
+//! L'éditeur de la chaîne de distorsion (ajouter, régler, réordonner, retirer).
+
 use eframe::egui;
 use kick_gen::DistortionStage;
 
@@ -8,8 +10,11 @@ use super::wheel_slider::WheelSlider;
 /// On ne peut pas modifier un `Vec` pendant qu'on le parcourt (le borrow
 /// checker l'interdit) : on note l'action, puis on l'applique après.
 enum Action {
+    /// Monter l'étage à cet index d'un cran
     MoveUp(usize),
+    /// Descendre l'étage à cet index d'un cran
     MoveDown(usize),
+    /// Retirer l'étage à cet index
     Remove(usize),
 }
 
@@ -19,7 +24,6 @@ pub fn show(ui: &mut egui::Ui, chain: &mut Vec<DistortionStage>) -> bool {
     let mut action = None;
     let len = chain.len();
 
-    // 1. Afficher chaque étage
     for (i, stage) in chain.iter_mut().enumerate() {
         ui.horizontal(|ui| {
             ui.label(format!("{}.", i + 1));
@@ -43,7 +47,6 @@ pub fn show(ui: &mut egui::Ui, chain: &mut Vec<DistortionStage>) -> bool {
         });
     }
 
-    // 2. Appliquer l'action, maintenant que la boucle est terminée
     if let Some(action) = action {
         match action {
             Action::MoveUp(i) => chain.swap(i, i - 1),
@@ -55,7 +58,6 @@ pub fn show(ui: &mut egui::Ui, chain: &mut Vec<DistortionStage>) -> bool {
         changed = true;
     }
 
-    // 3. Ajouter un étage
     ui.horizontal(|ui| {
         ui.label("Ajouter :");
         if ui.button("Soft clip").clicked() {

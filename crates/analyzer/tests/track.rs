@@ -1,7 +1,11 @@
 use analyzer::AudioTrack;
 
 fn track(left: Vec<f32>, right: Vec<f32>) -> AudioTrack {
-    AudioTrack { sample_rate: 100.0, left, right }
+    AudioTrack {
+        sample_rate: 100.0,
+        left,
+        right,
+    }
 }
 
 #[test]

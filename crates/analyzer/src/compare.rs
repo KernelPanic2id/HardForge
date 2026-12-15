@@ -1,3 +1,5 @@
+//! La comparaison avec une référence et les conseils qui en découlent.
+
 use crate::loudness::Loudness;
 
 /// Au-dessus de ce true peak, risque de grésillement après encodage (MP3, AAC…).
@@ -23,11 +25,14 @@ pub enum Severity {
 /// Un conseil en français, issu de la comparaison avec la référence.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Advice {
+    /// Rien à faire, ou à regarder
     pub severity: Severity,
+    /// Le conseil, prêt à afficher
     pub message: String,
 }
 
 impl Advice {
+    /// Un conseil « tout va bien ».
     fn ok(message: impl Into<String>) -> Self {
         Self {
             severity: Severity::Ok,
@@ -35,6 +40,7 @@ impl Advice {
         }
     }
 
+    /// Un conseil « à regarder ».
     fn warning(message: impl Into<String>) -> Self {
         Self {
             severity: Severity::Warning,
@@ -47,7 +53,6 @@ impl Advice {
 pub fn compare_loudness(mine: &Loudness, reference: &Loudness) -> Vec<Advice> {
     let mut advice = Vec::new();
 
-    // 1. Le volume du drop : le chiffre clé en hard dance
     let drop_diff = mine.max_short_term_lufs - reference.max_short_term_lufs;
     if drop_diff.is_finite() {
         advice.push(if drop_diff < -LOUDNESS_TOLERANCE_DB {
@@ -66,7 +71,6 @@ pub fn compare_loudness(mine: &Loudness, reference: &Loudness) -> Vec<Advice> {
         });
     }
 
-    // 2. Les crêtes : une limite fixe, indépendante de la référence
     if mine.true_peak_db > TRUE_PEAK_LIMIT_DB {
         advice.push(Advice::warning(format!(
             "Ta crête réelle ({:.1} dBTP) dépasse {TRUE_PEAK_LIMIT_DB:.0} dBTP : risque de \
@@ -79,7 +83,6 @@ pub fn compare_loudness(mine: &Loudness, reference: &Loudness) -> Vec<Advice> {
         )));
     }
 
-    // 3. Le contraste entre breaks et drops
     let range_diff = mine.range_lu - reference.range_lu;
     if range_diff.is_finite() {
         advice.push(if range_diff > RANGE_TOLERANCE_LU {

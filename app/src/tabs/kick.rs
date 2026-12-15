@@ -1,3 +1,5 @@
+//! L'onglet Kick : le générateur de kicks.
+
 use dsp_core::note_name;
 use eframe::egui;
 use kick_gen::{DistortionStage, KickParams, load_preset, render, save_preset, write_wav};
@@ -11,9 +13,13 @@ const WAVEFORM_HEIGHT: f32 = 140.0;
 
 /// L'onglet Kick : le générateur de kicks et son état.
 pub struct KickTab {
+    /// Nom de la sortie audio, pour l'affichage
     output_name: String,
+    /// Fréquence de la sortie audio : le kick est calculé à cette fréquence
     sample_rate: f32,
+    /// Joue le kick sur la sortie audio
     player: TriggeredPlayer,
+    /// Les réglages actuels
     params: KickParams,
     /// Le dernier kick calculé (pour l'afficher)
     kick: Vec<f32>,
@@ -101,6 +107,7 @@ impl KickTab {
         }
     }
 
+    /// Demande où enregistrer, puis exporte le kick en WAV.
     fn export_wav(&mut self) {
         // Nom par défaut avec la note, ex. "kick_F#1.wav"
         let name = format!("kick_{}.wav", note_name(self.params.tail_note));
@@ -118,6 +125,7 @@ impl KickTab {
         };
     }
 
+    /// Demande où enregistrer, puis sauvegarde les réglages en preset JSON.
     fn save_preset(&mut self) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Preset HardForge", &["json"])
@@ -133,6 +141,7 @@ impl KickTab {
         };
     }
 
+    /// Demande quel preset ouvrir, puis le charge et recalcule le kick.
     fn load_preset(&mut self) {
         let Some(path) = rfd::FileDialog::new()
             .add_filter("Preset HardForge", &["json"])

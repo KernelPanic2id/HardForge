@@ -1,3 +1,5 @@
+//! La mesure du volume (LUFS, true peak, LRA) avec la crate `ebur128`.
+
 use ebur128::{EbuR128, Mode};
 
 use crate::track::AudioTrack;

@@ -1,3 +1,5 @@
+//! Un slider réglable aussi à la molette de la souris.
+
 use std::ops::RangeInclusive;
 
 use eframe::egui;
@@ -10,15 +12,22 @@ const POINTS_PER_NOTCH: f32 = 50.0;
 
 /// Un slider réglable à la souris ET à la molette.
 pub struct WheelSlider {
+    /// Nom affiché à côté du slider
     label: &'static str,
+    /// Valeurs min et max
     range: RangeInclusive<f32>,
+    /// Échelle logarithmique (fréquences, durées)
     logarithmic: bool,
+    /// Pas fixe (ex. un demi-ton), ou réglage continu si `None`
     step: Option<f32>,
+    /// Unité affichée après la valeur
     suffix: &'static str,
+    /// Affichage personnalisé de la valeur (ex. nom de note)
     format: Option<fn(f32) -> String>,
 }
 
 impl WheelSlider {
+    /// Un slider linéaire et continu, sans unité. À compléter avec les autres méthodes.
     pub fn new(label: &'static str, range: RangeInclusive<f32>) -> Self {
         Self {
             label,
