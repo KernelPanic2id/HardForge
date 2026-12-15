@@ -1,5 +1,6 @@
 mod app;
 mod audio;
+mod tabs;
 mod ui;
 
 use eframe::egui;
